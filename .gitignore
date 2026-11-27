@@ -1,0 +1,13 @@
+/data/
+/output/
+/config/local.json
+.Rhistory
+.RData
+.Renviron
+renv/library/
+*.parquet
+*.tif
+*.tiff
+*.shp
+*.dbf
+*.shx

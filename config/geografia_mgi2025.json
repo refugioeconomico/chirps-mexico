@@ -1,0 +1,27 @@
+{
+  "fuente": "INEGI MGI 2025; atribucion confirmada por el autor",
+  "municipios": 2478,
+  "sha256_objeto_municipal": "cdffaeb47f4701fa35426d9dcb82215eada7a5800b9e778b5b3c8273f8387657",
+  "componentes": [
+    {
+      "archivo": "00mun.cpg",
+      "sha256": "43e620375f123fc61beace0affca5e0d4b11f8ceff371c726bece01a1e4cef4b"
+    },
+    {
+      "archivo": "00mun.dbf",
+      "sha256": "2578bf9e1e0a2f061885961c028f2d02b03c1651d9322e4789d3d9b8baeb743c"
+    },
+    {
+      "archivo": "00mun.prj",
+      "sha256": "198631fa0ed03cd26b498b11f4d4a640a524c05b2d2da0ffde71f5280f8826e4"
+    },
+    {
+      "archivo": "00mun.shp",
+      "sha256": "ef8911aa8ab487b8b8cb3f6f7567cb88c2294fb985d254dc02d530f66aeaf20b"
+    },
+    {
+      "archivo": "00mun.shx",
+      "sha256": "9a0c2a428f8bab9034fbee9940939b6a7c181c010ed5e2fde0b2a668c439e14b"
+    }
+  ]
+}
