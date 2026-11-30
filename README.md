@@ -88,66 +88,29 @@ Si el destino pertenece a otro repositorio, tambien se aplican sus controles.
 Ejemplo externo en Windows: `C:/CHIRPS_datos/diario` (fuera de todo repositorio).
 Los errores de consultas Git necesarias detienen la ejecucion.
 
-Antecedente reportado por el usuario: las pruebas sinteticas anteriores pasaron
-en Windows con sf 1.1-3, arrow 26.0.1.1 y stringi 1.8.9. Este antecedente no
-equivale a una nueva ejecucion de la suite tras el cambio de rutas.
+## Pipeline y requisitos
 
-Verificacion del cambio (2026-11-29): `tests/run_tests.R` completo paso en
-Windows con R 4.5.2, sin descargar datos. Los dos casos de enlaces simbolicos
-se omitieron explicitamente porque Windows no permitio crearlos. Hubo avisos
-de locale y deprecaciones tidyselect; no fallos de pruebas. No se modificaron
-la metodologia, los controles de integridad ni los hashes de geometria.
+1. Descarga explicita y extraccion municipal: scripts/01_descargar.R.
+2. Consolidacion diaria: scripts/02_consolidar.R.
+3. Indicadores mensuales: scripts/03_mensual.R.
 
-Proyecto local en preparacion: precipitacion municipal diaria y mensual de
-Mexico con CHIRPS v3 final/rnl, resolucion nativa 0.05 grados. No es un
-producto oficial de INEGI ni de UCSB. Remoto: refugioeconomico/chirps-mexico.
-Licencia de codigo pendiente; revisar `docs/PROCEDENCIA_Y_USO.md` antes de publicar.
+Los pasos 2 y 3 son independientes y no descargan. source() no inicia descargas.
+Arrow requiere ZSTD. En Linux pueden requerirse GDAL, GEOS, PROJ y udunits2;
+esa plataforma no esta certificada. Se exige geometria MGI 2025 equivalente a
+2478 unidades y hashes de referencia, no solo igualdad de conteos.
+El horizonte original de referencia es 2015-2025.
 
-## Flujo
+## Procedencia y navegacion
 
-1. `scripts/01_descargar.R`: descarga explicita, extraccion por area,
-   caches verificadas y Parquet anual ZSTD reanudable.
-2. `scripts/02_consolidar.R`: valida anuales y publica un diario del periodo.
-3. `scripts/03_mensual.R`: consume anuales y deriva metricas mensuales.
+El producto deriva de componentes del proyecto de Sebastian Ocampo Palacios
+(2026, WiP), *Hacia un Refugio Económico: Interacción de los desastres con el
+mercado de vivienda en México*. La [referencia completa](docs/PROCEDENCIA_Y_USO.md)
+distingue ese origen de las fuentes CHIRPS e INEGI y sus condiciones de uso.
+La licencia de codigo y las condiciones de distribucion siguen pendientes.
 
-Los pasos 2 y 3 son independientes entre si y nunca descargan. No hay
-CENAPRED, F/Q, vivienda, estimacion causal ni codigo grafico de la tesis.
-
-## Preparacion
-
-R 4.5.2; dependencias fijadas en `renv.lock`. Instalar renv y ejecutar
-`renv::restore()` explicitamente, despues `renv::load()` en la sesion.
-Los scripts no instalan paquetes. En Linux se requieren GDAL, GEOS, PROJ
-y udunits2; Arrow requiere soporte ZSTD. La restauracion limpia se debe
-verificar antes de una primera publicacion.
-
-Obtener la geografia MGI 2025 de INEGI y conservar sus componentes y
-metadatos. `config/geografia_mgi2025.json` contiene los hashes de referencia.
-No se distribuye la geometria. El control exige equivalencia con 2,478
-unidades; no acepta otra geografia por tener el mismo numero de filas.
-
-Crear `config/local.json` a partir de `config/ejemplo.json`, ajustando rutas
-y meses completos. Las rutas relativas se resuelven desde la raiz del
-proyecto, no desde la carpeta config. El ejemplo solicita solo enero 2015;
-para el horizonte original usar 2015-01-01 a 2025-12-31.
-
-Comandos desde la raiz, tras activar la biblioteca de dependencias:
-
-```r
-source("R/comun.R")
-cargar_helpers()
-source("scripts/01_descargar.R")
-source("scripts/02_consolidar.R")
-source("scripts/03_mensual.R")
-# Solo ejecutar las siguientes llamadas cuando se desee producir datos:
-# descargar("config/local.json")
-# consolidar("config/local.json")
-# mensual("config/local.json")
-```
-
-Tambien hay entradas `Rscript scripts/01_descargar.R config/local.json`
-(y analogas 02/03), con la biblioteca disponible en R_LIBS_USER.
-`source()` no inicia descargas. Git ignora data/, output/ y configuracion local.
+Consulte el [mapa](MAPA_DEL_REPO.md), la [memoria de decisiones](docs/DECISION_LOG.md),
+los [pendientes](docs/OPEN_QUESTIONS.md) y la [validacion](docs/VALIDACION.md).
+El producto opera independientemente de la investigacion original.
 
 ## Reanudacion y limites
 

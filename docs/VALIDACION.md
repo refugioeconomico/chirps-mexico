@@ -37,7 +37,7 @@ Ejecutado sin descargas ni datos reales:
 test_espacial_archivo.R no pudo ejecutarse por dependencia local:
 Windows Control de aplicaciones bloqueo bit.dll, requerido por Arrow.
 No se reinstalaron paquetes ni se modifico la politica de seguridad.
-Quedan pendientes los roundtrips Parquet, ZSTD, hashes de archivo,
+En esa fecha quedaron pendientes los roundtrips Parquet, ZSTD, hashes de archivo,
 conflictos y fallos de rename que ese archivo de pruebas contiene.
 
 Las pruebas espaciales emiten avisos tidyselect por selectores .data
@@ -47,3 +47,11 @@ dependencias transitivas; no se ha probado una restauracion limpia.
 
 No se declara equivalencia numerica con la base real ni preparacion
 para produccion hasta resolver esos pendientes y autorizar un piloto.
+
+## Revision documental: 2026-11-30
+
+No se ejecutaron nuevamente pruebas computacionales. Se normalizaron documentos
+y referencias; los resultados del 29 de noviembre permanecen como ultima
+evidencia local registrada. Criterios de cierre: [preguntas abiertas](OPEN_QUESTIONS.md).
+La consulta de metadatos remotos devolvio 404; la privacidad no se pudo verificar
+y no se cambio la visibilidad. No se realizaron push, tags ni releases.

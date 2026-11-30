@@ -1,5 +1,14 @@
 # Cambios
 
+## Normalizacion documental - 2026-11-30
+
+- README integrado sin duplicar instrucciones; mapa manual y ocho documentos
+  de memoria Refugio Economico.
+- Atribucion al proyecto de Sebastian Ocampo Palacios (2026, WiP), separada
+  de las fuentes CHIRPS e INEGI.
+- Cronologia de validaciones, entornos y pendientes vinculada por referencias.
+- Sin cambios funcionales, dependencias, hashes, descargas ni publicacion.
+
 ## v0.1.0-alpha.1 - preparacion local, 2026-11-29
 
 - Identidad CHIRPS Mexico, producto de Refugio Economico, e inicio de usuario.

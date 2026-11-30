@@ -1,5 +1,20 @@
 # Procedencia y revision de uso (2026-11-27)
 
+## Proyecto de origen
+
+Referencia proporcionada por el autor:
+
+> Ocampo Palacios, Sebastián (2026). *Hacia un Refugio Económico: Interacción de los desastres con el mercado de vivienda en México*. Trabajo en proceso (WiP).
+
+CHIRPS Mexico recupera e independiza componentes metodologicos y computacionales
+de ese proyecto. Esta atribucion no presenta el producto como un articulo
+causal ni atribuye resultados no verificados al trabajo en proceso.
+No se dispone aqui de DOI, URL o editorial para esa referencia.
+
+La procedencia computacional descrita abajo es distinta de las fuentes de
+precipitacion CHIRPS y territorio INEGI, cuyas atribuciones deben conservarse.
+La cita del proyecto de origen no concede licencias de terceros.
+
 Origen: socapal/A01_Tesis, rama vivienda-desastres, checkpoint
 `277a2cfb86c604f50fe4e5b01fd4af01668db37c`. No se copio su historial.
 R/espacial.R deriva de helper_chirps_v3_core.R; R/archivo.R conserva solo
