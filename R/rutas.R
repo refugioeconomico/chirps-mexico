@@ -12,18 +12,42 @@ chirps_archive_path <- function(path, project_root) {
   path <- as.character(fs::path_real(parent))
   for (part in suffix) path <- file.path(path, part)
   path <- gsub('\\', '/', path, fixed = TRUE)
-  # Exigir Git disponible impide escribir sin poder verificar la exclusion.
-  root <- suppressWarnings(system2('git', c('-C', shQuote(project_root),
-    'rev-parse', '--show-toplevel'), stdout = TRUE, stderr = TRUE))
-  if (!length(root) || !is.null(attr(root, 'status'))) stop('No se pudo localizar el repositorio.')
-  root <- normalizePath(root[1], winslash = '/', mustWork = TRUE)
-  inside <- tolower(path) == tolower(root) || startsWith(tolower(path), paste0(tolower(root), '/'))
-  if (inside) {
+  repos <- function(start) {
+    found <- character()
+    repeat {
+      if (file.exists(file.path(start, '.git')) || dir.exists(file.path(start, '.git'))) {
+        found <- c(found, start)
+      }
+      next_dir <- dirname(start)
+      if (next_dir == start) break
+      start <- next_dir
+    }
+    found
+  }
+  roots <- unique(c(repos(as.character(fs::path_real(project_root))),
+                    repos(as.character(fs::path_real(parent)))))
+  git <- Sys.which('git')
+  fold <- function(x) if (.Platform$OS.type == 'windows') tolower(x) else x
+  for (root in roots) {
+    root <- gsub('\\', '/', root, fixed = TRUE)
+    inside <- fold(path) == fold(root) || startsWith(fold(path), paste0(fold(root), '/'))
+    if (!inside) next
+    if (!nzchar(git)) stop('Git no disponible: use un destino externo al repositorio: ', root)
+    query <- function(args) {
+      result <- suppressWarnings(system2(git, c('-C', shQuote(root), args),
+                                        stdout = TRUE, stderr = TRUE))
+      if (!is.null(attr(result, 'status')) && attr(result, 'status') != 0L) {
+        stop('Fallo la consulta Git: ', paste(result, collapse = '\n'))
+      }
+      result
+    }
+    query(c('rev-parse', '--show-toplevel'))
     probe <- file.path(path, 'chirps_archive_probe')
-    status <- suppressWarnings(system2('git', c('-C', shQuote(root), 'check-ignore',
+    status <- suppressWarnings(system2(git, c('-C', shQuote(root), 'check-ignore',
       '--quiet', '--', shQuote(probe)), stdout = FALSE, stderr = FALSE))
+    if (!status %in% c(0L, 1L)) stop('Fallo la consulta Git check-ignore: ', root)
     if (status != 0L) stop('La ruta diaria dentro del repositorio debe estar ignorada: ', path)
-    tracked <- system2('git', c('-C', shQuote(root), 'ls-files', '--', shQuote(path)), stdout = TRUE)
+    tracked <- query(c('ls-files', '--', shQuote(paste0(':(literal)', path))))
     if (length(tracked)) stop('La ruta diaria contiene archivos versionados: ', path)
   }
   path

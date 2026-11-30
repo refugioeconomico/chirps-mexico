@@ -1,9 +1,107 @@
-# chirps-mexico
+# CHIRPS México
+
+*Infraestructura reproducible de datos municipales de precipitación.*
+Un producto de Refugio Económico.
+
+**Prepublicación: v0.1.0-alpha.1.** Transforma CHIRPS v3 final/rnl a resolución
+nativa 0.05 grados en series municipio-día y municipio-mes, en milímetros.
+La extracción municipal usa promedio ponderado por área. El piloto operacional
+y el contraste histórico siguen pendientes; no es un producto oficial de INEGI
+ni de UCSB. Consulte [variables y límites](docs/DICCIONARIO.md).
+
+## Inicio para usuarios
+
+Descargue el ZIP o clone el repositorio y abra R en la raíz del proyecto.
+Con R 4.5.2, restaure el entorno explícitamente:
+
+```r
+install.packages('renv') # solo si falta
+renv::restore()
+renv::load()
+```
+
+Se requiere internet para instalar paquetes y descargar CHIRPS. La restauración
+limpia sigue pendiente: el lockfile conserva versiones originales; los binarios
+candidatos de Windows se documentan en [validación](docs/VALIDACION.md).
+No sustituya versiones o hashes para saltar una incompatibilidad.
+
+Obtenga la geometría exacta MGI 2025 y copie config/ejemplo.json a config/local.json.
+Ajuste municipios_path y output_dir; para un piloto use un destino nuevo como
+`C:/CHIRPS_datos/piloto_alpha1` y conserve enero de 2015 en el ejemplo.
+Use `/` en rutas Windows. Las rutas relativas parten de la raíz del proyecto.
+El código admite meses completos desde febrero de 1981, sujeto a disponibilidad
+de CHIRPS final; necesita cuatro días previos de soporte.
+
+```r
+source('R/comun.R')
+cargar_helpers()
+source('scripts/01_descargar.R')
+source('scripts/02_consolidar.R')
+source('scripts/03_mensual.R')
+descargar('config/local.json') # inicia descargas reales
+consolidar('config/local.json')
+mensual('config/local.json')
+```
+
+La geometría debe pasar los controles existentes antes de producir resultados.
+Si no dispone de los archivos exactos, el piloto queda bloqueado.
+
+## Productos
+
+Bajo output_dir se generan anuales `parquet/municipio_dia_YYYY.parquet`,
+diario consolidado `derivados/municipio_dia_INICIO_FIN.parquet` y mensual
+`derivados/municipio_mes_INICIO_FIN.rds`, con manifiestos de integridad.
+Las caches y archivos auxiliares permiten reanudar. El diccionario explica
+faltantes, cobertura y unidades. La precipitación no mide daños ni desastres.
+
+## Errores frecuentes
+
+| Problema | Acción |
+| --- | --- |
+| Dependencias faltantes | Active renv y revise la restauración. |
+| JSON inválido | Revise comillas, comas y rutas con / usando el ejemplo. |
+| Meses incompletos | Seleccione primer y último día de meses completos. |
+| Destino interno rechazado | Use un destino externo; conserve controles Git. |
+| Geografía incompatible | Revise archivos, claves, orden y versiones; no modifique hashes. |
+| Conflicto de código o manifest | Preserve archivos y use destino nuevo si cambió la versión. |
+| Lock existente | Compruebe que no hay un proceso activo antes de recuperar. |
+
+Todo cambio en R/ o scripts/ modifica la firma del productor, incluso mensajes
+de error. Las caches de otra versión pueden requerir un destino nuevo.
+
+Para desarrolladores: [guía](docs/DESARROLLO.md), [validación](docs/VALIDACION.md)
+y [cambios](CHANGELOG.md). La publicación estable exige piloto, equivalencia
+municipal, contraste histórico, restauración limpia y condiciones de uso resueltas.
+
+## Git opcional y destinos
+
+Una distribucion ZIP funciona sin Git. Las rutas relativas se resuelven desde
+el proyecto; los destinos se verifican mediante sus ancestros reales, incluidos enlaces.
+
+| Entorno | Destino interno | Destino externo |
+| --- | --- | --- |
+| Sin repositorio (ZIP), con o sin Git | Permitido | Permitido |
+| Repositorio con Git | Solo ignorado y sin archivos versionados | Permitido |
+| Repositorio sin Git | Rechazado | Permitido |
+
+Si el destino pertenece a otro repositorio, tambien se aplican sus controles.
+Ejemplo externo en Windows: `C:/CHIRPS_datos/diario` (fuera de todo repositorio).
+Los errores de consultas Git necesarias detienen la ejecucion.
+
+Antecedente reportado por el usuario: las pruebas sinteticas anteriores pasaron
+en Windows con sf 1.1-3, arrow 26.0.1.1 y stringi 1.8.9. Este antecedente no
+equivale a una nueva ejecucion de la suite tras el cambio de rutas.
+
+Verificacion del cambio (2026-11-29): `tests/run_tests.R` completo paso en
+Windows con R 4.5.2, sin descargar datos. Los dos casos de enlaces simbolicos
+se omitieron explicitamente porque Windows no permitio crearlos. Hubo avisos
+de locale y deprecaciones tidyselect; no fallos de pruebas. No se modificaron
+la metodologia, los controles de integridad ni los hashes de geometria.
 
 Proyecto local en preparacion: precipitacion municipal diaria y mensual de
 Mexico con CHIRPS v3 final/rnl, resolucion nativa 0.05 grados. No es un
-producto oficial de INEGI ni de UCSB. Sin remoto ni licencia de codigo
-asignada todavia; revisar `docs/PROCEDENCIA_Y_USO.md` antes de publicar.
+producto oficial de INEGI ni de UCSB. Remoto: refugioeconomico/chirps-mexico.
+Licencia de codigo pendiente; revisar `docs/PROCEDENCIA_Y_USO.md` antes de publicar.
 
 ## Flujo
 
@@ -36,7 +134,6 @@ para el horizonte original usar 2015-01-01 a 2025-12-31.
 Comandos desde la raiz, tras activar la biblioteca de dependencias:
 
 ```r
-source("tests/run_tests.R") # solo fixtures
 source("R/comun.R")
 cargar_helpers()
 source("scripts/01_descargar.R")

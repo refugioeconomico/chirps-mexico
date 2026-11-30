@@ -14,14 +14,22 @@ firma_codigo <- function() {
 }
 
 leer_config <- function(path) {
-  x <- jsonlite::read_json(path, simplifyVector = TRUE)
+  if (!file.exists(path)) stop('No existe la configuracion: ', path,
+    '. Copie config/ejemplo.json a config/local.json y ajuste sus rutas.')
+  x <- tryCatch(jsonlite::read_json(path, simplifyVector = TRUE),
+    error = function(e) stop('JSON invalido en ', path, ': ', conditionMessage(e),
+      '. Revise comillas, comas y use / en las rutas Windows.'))
+  if (!is.list(x)) stop('La configuracion debe ser un objeto JSON; use config/ejemplo.json.')
   for (key in c("inicio", "fin", "municipios_path", "output_dir")) {
-    if (!is.character(x[[key]]) || length(x[[key]]) != 1L || !nzchar(x[[key]])) stop("Falta: ", key)
+    if (!is.character(x[[key]]) || length(x[[key]]) != 1L || is.na(x[[key]]) || !nzchar(x[[key]])) stop("Falta o es invalido: ", key, '. Use un texto no vacio en config/local.json.')
   }
-  inicio <- as.Date(x$inicio); fin <- as.Date(x$fin)
-  stopifnot(!is.na(inicio), !is.na(fin), inicio <= fin, inicio >= as.Date("1981-01-05"),
-            format(inicio, "%d") == "01", fin == month_end(fin))
-  if (!file.exists(x$municipios_path)) stop("No existe municipios_path.")
+  fechas <- tryCatch(c(as.Date(x$inicio), as.Date(x$fin)), error = function(e) as.Date(c(NA, NA)))
+  if (anyNA(fechas)) stop('Fechas invalidas: use inicio y fin en formato AAAA-MM-DD.')
+  inicio <- fechas[1]; fin <- fechas[2]
+  if (inicio > fin || inicio < as.Date('1981-01-05')) stop('Periodo invalido: inicio debe preceder a fin y ser >= 1981-01-05.')
+  if (format(inicio, '%d') != '01' || fin != month_end(fin)) stop('Seleccione meses completos: inicio el dia 01 y fin el ultimo dia del mes.')
+  if (!file.exists(x$municipios_path)) stop('No existe municipios_path: ', x$municipios_path,
+    '. Obtenga la geometria MGI 2025 requerida y ajuste la ruta desde la raiz del proyecto.')
   x$output_dir <- chirps_archive_path(x$output_dir, getwd())
   x
 }
