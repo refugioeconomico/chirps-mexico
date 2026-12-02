@@ -120,7 +120,8 @@ descargar <- function(config_path) {
         nrow(municipios) == 2478L, !anyDuplicated(municipios$cve_geo),
         all(sf::st_is_valid(municipios)), !is.na(sf::st_crs(municipios))
       )
-      base <- paste0("https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/", config$chirps_daily_variant, "/")
+      base <- chirps_download_base(cfg$usar_ftp)
+      config$usar_ftp <- cfg$usar_ftp
       identity <- list(
         version_chirps = "3.0", variante_diaria = config$chirps_daily_variant,
         producto = "final", resolucion = .05, fuente_desagregacion_diaria = if (config$chirps_daily_variant == "rnl") "ERA5" else "IMERG Late V07",
@@ -137,7 +138,7 @@ descargar <- function(config_path) {
         paquetes = as.list(setNames(vapply(packages, function(p) as.character(packageVersion(p)), character(1)), packages))
       )
       put_json(provenance, file.path(archive, paste0("procedencia_ejecucion", suffix, ".json")))
-      # Conservar solo los dos hashes historicos ya autorizados y el codigo actual.
+      # Reanudar exclusivamente con la firma del codigo actual.
       # Fuente, geografia y hash del archivo siguen siendo obligatorios.
       compatible_code <- provenance$ejecutor_sha256
       year_cache <- new.env(parent = emptyenv())
@@ -195,7 +196,7 @@ descargar <- function(config_path) {
           phase <- "descarga"
           report()
           name <- paste0("chirps-v3.0.", config$chirps_daily_variant, ".", format(date, "%Y.%m.%d"), ".tif")
-          url <- paste0(base, format(date, "%Y"), "/", name)
+          url <- chirps_download_url(date, cfg$usar_ftp)
           path <- file.path(archive, "fuentes", name)
           source_id <- c(identity, list(url = url, fecha = current))
           cache <- file.path(archive, "cache", paste0(current, ".rds"))
@@ -223,23 +224,10 @@ descargar <- function(config_path) {
           if (is.null(existing)) {
             # Reintentar solo transferencia; errores de integridad detienen el piloto.
             transfer <- function(tmp) {
-              for (j in 1:3) {
+              chirps_transfer(url, tmp, progress = function(j) {
                 attempt <<- j
                 report()
-                ok <- tryCatch(
-                  {
-                    options(timeout = 900)
-                    utils::download.file(url, tmp, mode = "wb", quiet = TRUE)
-                    TRUE
-                  },
-                  error = function(err) FALSE
-                )
-                if (ok) {
-                  return(invisible(NULL))
-                }
-                if (j < 3) Sys.sleep(5 * j)
-              }
-              stop("Descarga fallida: ", url)
+              })
             }
             chirps_archive_publish(path, transfer, function(tmp) {
               r <- terra::rast(tmp)

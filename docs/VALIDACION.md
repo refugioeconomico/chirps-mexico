@@ -1,5 +1,38 @@
 # Validacion de prepublicacion
 
+## Transporte: 2026-12-01
+
+Suite completa tests/run_tests.R aprobada localmente en Windows, R 4.5.2,
+sf 1.0-24, arrow 25.0.1, stringi 1.8.7 y curl 8.2.0. Se mantienen dos omisiones
+de enlaces por permisos Windows y avisos de locale/tidyselect. Nuevos fixtures:
+URLs, booleano y compatibilidad, pausas simuladas, Retry-After numerico/fecha,
+reintentos limitados, bloqueos, errores permanentes, temporales e integridad al
+reutilizar archivos. Ninguna prueba automatizada consulta CHIRPS.
+
+Pruebas manuales separadas, un TIFF 2025-01-01 por protocolo:
+- HTTPS: descarga completa, 14,134,274 bytes; raster legible, una capa y resolucion
+  0.05 dentro de tolerancia. SHA256:
+  `ab92f3d445cbe6e9712a166e441b22cd3bf1fa7b331ad1c7201595c777acaac2`.
+- FTP pasivo: acceso remoto denegado al cambiar al directorio solicitado.
+  No se establecio si la causa es ruta, servidor o infraestructura. No validado.
+  No se buscaron rutas alternativas ni mecanismos para eludir restricciones.
+Los temporales se eliminaron; no se produjo un panel municipal nuevo.
+
+GitHub Actions: workflow local revisado; invoca la suite que incluye transporte.
+Consulta remota del commit base bb468c0 devolvio 404. No hay CI verificada para
+estos cambios locales; no se hizo push. Queda pendiente comprobar la ejecucion
+remota tras publicacion autorizada. No inferir visibilidad a partir del 404.
+
+Antecedente aportado por el usuario (fecha de ejecucion no proporcionada): enero
+2025 completo en Windows desde ZIP sin Git, 76,818 observaciones diarias y 2,478
+mensuales, con recuperacion de HTTP 429. Corresponde al mecanismo anterior;
+no constituye validacion FTP ni auditoria independiente de la geometria.
+
+Se agrega exclusivamente curl 8.2.0 al lockfile; no se actualizan los paquetes
+espaciales candidatos. Pendientes: restore limpio, piloto del nuevo ejecutor,
+FTP, equivalencia municipal, contraste historico, CI y condiciones de distribucion.
+Los registros siguientes conservan el estado observado en sus respectivas fechas.
+
 ## Estado actual: 2026-11-29
 
 Suite completa tests/run_tests.R aprobada en Windows, R 4.5.2, sin descargas.

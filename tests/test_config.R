@@ -19,6 +19,15 @@ local({
   save(cfg); check(e$leer_config('local.json'), 'municipios_path')
   file.create('mun.shp') # Solo valida configuracion, nunca equivalencia geografica.
   stopifnot(grepl('/output$', e$leer_config('local.json')$output_dir))
+  stopifnot(identical(e$leer_config('local.json')$usar_ftp, FALSE))
+  for (value in c(TRUE, FALSE)) {
+    good <- cfg; good$usar_ftp <- value; save(good)
+    stopifnot(identical(e$leer_config('local.json')$usar_ftp, value))
+  }
+  for (value in list('true', 1, NA, c(TRUE, FALSE))) {
+    bad <- cfg; bad$usar_ftp <- value; save(bad)
+    check(e$leer_config('local.json'), 'usar_ftp')
+  }
   for (field in names(cfg)) {
     bad <- cfg; bad[[field]] <- NULL; save(bad)
     check(e$leer_config('local.json'), 'Falta o es invalido')

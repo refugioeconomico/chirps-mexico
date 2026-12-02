@@ -1,10 +1,10 @@
 # Configuracion sin instalacion, descargas ni escrituras implicitas.
-paquetes <- c("arrow", "fs", "digest", "jsonlite", "terra", "sf", "exactextractr",
+paquetes <- c("curl", "arrow", "fs", "digest", "jsonlite", "terra", "sf", "exactextractr",
               "dplyr", "tidyr", "stringr", "tibble", "slider", "lubridate", "readr")
 cargar_helpers <- function() {
   faltan <- paquetes[!vapply(paquetes, requireNamespace, logical(1), quietly = TRUE)]
   if (length(faltan)) stop("Instale las dependencias faltantes: ", paste(faltan, collapse = ", "))
-  for (p in c("R/espacial.R", "R/archivo.R", "R/mensual.R", "R/rutas.R")) source(p, local = globalenv())
+  for (p in c("R/espacial.R", "R/archivo.R", "R/mensual.R", "R/rutas.R", "R/descarga.R")) source(p, local = globalenv())
 }
 
 firma_codigo <- function() {
@@ -20,6 +20,9 @@ leer_config <- function(path) {
     error = function(e) stop('JSON invalido en ', path, ': ', conditionMessage(e),
       '. Revise comillas, comas y use / en las rutas Windows.'))
   if (!is.list(x)) stop('La configuracion debe ser un objeto JSON; use config/ejemplo.json.')
+  if (!"usar_ftp" %in% names(x)) x$usar_ftp <- FALSE
+  if (!is.logical(x$usar_ftp) || length(x$usar_ftp) != 1L || is.na(x$usar_ftp))
+    stop('usar_ftp debe ser true o false; omitirlo conserva HTTPS.')
   for (key in c("inicio", "fin", "municipios_path", "output_dir")) {
     if (!is.character(x[[key]]) || length(x[[key]]) != 1L || is.na(x[[key]]) || !nzchar(x[[key]])) stop("Falta o es invalido: ", key, '. Use un texto no vacio en config/local.json.')
   }

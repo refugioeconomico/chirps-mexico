@@ -7,12 +7,12 @@ Mantenimiento manual al cambiar estructura o entradas.
 |   |-- ejemplo.json
 |   `-- geografia_mgi2025.json
 |-- R/
-|   `-- comun.R, rutas.R, espacial.R, archivo.R, mensual.R
+|   `-- comun.R, rutas.R, descarga.R, espacial.R, archivo.R, mensual.R
 |-- scripts/
 |   `-- 01_descargar.R, 02_consolidar.R, 03_mensual.R
 |-- tests/
 |   |-- run_tests.R
-|   `-- test_config.R, test_rutas.R, test_mensual.R,
+|   `-- test_config.R, test_rutas.R, test_descarga.R, test_mensual.R,
 |       test_espacial.R, test_espacial_archivo.R
 |-- docs/
 |   `-- documentos tecnicos y memoria manual

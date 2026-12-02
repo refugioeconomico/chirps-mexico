@@ -30,7 +30,34 @@ Los hashes geograficos provienen del manifest local congelado del diario
 la atribucion confirmada por el autor, no una inferencia del nombre 00mun.
 No se copian geometria ni datos diarios/mensuales.
 
-## Condiciones pendientes antes de publicar
+## Distribucion y transporte (revision 2026-12-01)
+
+El [repositorio CHC](https://data.chc.ucsb.edu/) recomienda FTP pasivo para
+scripts y rsync para replicas grandes. Se conserva v3 daily/final/rnl, nombres
+y fechas, con bases explicitas FTP y HTTPS en R/descarga.R.
+La [guia oficial de consumo](https://github.com/chc-ucsb/chc-data-download#downloading-politely)
+recomienda una solicitud por segundo o menos por IP publica y advierte de bloqueos
+por horas. Los 2 + U(0,1) segundos y tres intentos son decisiones REC, no valores
+prescritos por CHC. Se respetan Retry-After y bloqueos, sin fallback de protocolo.
+
+Evaluacion de [ropensci/chirps](https://github.com/ropensci/chirps) y su
+[documentacion](https://docs.ropensci.org/chirps/): get_chirps_raw construye URLs
+HTTPS v3 final/rnl y devuelve SpatRaster original, sin agregar municipalmente.
+La interfaz inspeccionada no expone FTP. En
+[remote.R](https://github.com/ropensci/chirps/blob/master/R/remote.R), comprueba
+extremos con HEAD/httr::RETRY (cuatro intentos), detiene 403/404 y trata 429;
+configura GDAL con tres reintentos y demora de dos segundos, luego lee /vsicurl/.
+No se observa una pausa global 2+U(0,1) entre todas las lecturas GDAL. Esto no
+equivale al contrato local de temporales, hashes y manifests de REC. No se agrega
+chirps; curl se incorpora para obtener estados/cabeceras, controlar FTP pasivo
+y mantener descarga secuencial a disco. La revision corresponde al codigo remoto
+consultado en esta fecha, no a todas las versiones publicadas del paquete.
+
+Cambiar codigo o protocolo cambia la identidad del productor. Conservar destinos
+anteriores y usar uno nuevo; no se aceptan firmas antiguas ni se debilitan hashes.
+La disponibilidad comprobada por protocolo se registra en [validacion](VALIDACION.md).
+
+## Derechos y pendientes de publicacion
 
 No se encontro LICENSE/COPYING en el checkpoint. El propietario debe
 confirmar autoria, derechos y licencia del codigo; no se presume MIT.

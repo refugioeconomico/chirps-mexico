@@ -5,8 +5,9 @@ Un producto de Refugio Económico.
 
 **Prepublicación: v0.1.0-alpha.1.** Transforma CHIRPS v3 final/rnl a resolución
 nativa 0.05 grados en series municipio-día y municipio-mes, en milímetros.
-La extracción municipal usa promedio ponderado por área. El piloto operacional
-y el contraste histórico siguen pendientes; no es un producto oficial de INEGI
+La extracción municipal usa promedio ponderado por área. El autor reporta un piloto
+operacional satisfactorio con el transporte anterior; el nuevo FTP y el contraste
+histórico siguen pendientes; no es un producto oficial de INEGI
 ni de UCSB. Consulte [variables y límites](docs/DICCIONARIO.md).
 
 ## Inicio para usuarios
@@ -46,7 +47,24 @@ mensual('config/local.json')
 La geometría debe pasar los controles existentes antes de producir resultados.
 Si no dispone de los archivos exactos, el piloto queda bloqueado.
 
-## Productos
+## Protocolo y consumo responsable
+
+En config/local.json, `"usar_ftp": true` selecciona FTP pasivo (ejemplo recomendado
+por UCSB); `false` selecciona HTTPS. Si se omite, se conserva HTTPS. No se aceptan
+textos como `"true"` ni se cambia automaticamente de protocolo.
+La prueba local HTTPS paso; FTP devolvio acceso denegado al directorio y no esta
+validado operacionalmente. Si su red no permite FTP, seleccione HTTPS explicitamente
+en un destino nuevo. No cambie protocolo para eludir bloqueos.
+
+Se usa curl 8.2.0, una transferencia secuencial por instancia, como maximo tres
+intentos transitorios y una pausa REC de 2 + U(0,1) segundos antes de cada intento.
+Retry-After puede prolongarla; si exige mas de 900 segundos, se detiene y se indica
+el plazo para reanudar. HTTP 403 y 429 persistente detienen la corrida: espere varias
+horas. Ejecute una sola instancia; otros equipos comparten el limite por IP publica.
+Las pausas no garantizan ausencia de bloqueos. No se redescargan archivos validados.
+Fuentes y comparacion tecnica: [procedencia](docs/PROCEDENCIA_Y_USO.md).
+
+## Archivos resultantes
 
 Bajo output_dir se generan anuales `parquet/municipio_dia_YYYY.parquet`,
 diario consolidado `derivados/municipio_dia_INICIO_FIN.parquet` y mensual
@@ -133,5 +151,6 @@ en el consolidado analitico ni en sumas o denominadores mensuales. Para
 El hash sf depende tambien de versiones; una divergencia detiene la corrida
 y debe auditarse, no solucionarse eliminando el control.
 
-No se ha ejecutado ninguna descarga ni comparacion real en esta extraccion.
-La validacion operacional con una corrida pequena queda pendiente.
+La [validacion](docs/VALIDACION.md) distingue el piloto reportado por el usuario,
+las pruebas sinteticas y la descarga minima HTTPS observada. No se ha repetido
+el piloto municipal completo con el nuevo transporte ni el contraste historico.

@@ -15,3 +15,8 @@
 | Q11 | 2026-11-30 | Publicacion estable admisible? | Publicacion | Alta | Cierre de validaciones y distribucion | Pendiente |
 
 Cerrar solo con evidencia. Estado tecnico principal: [validacion](VALIDACION.md).
+
+Actualizacion 2026-12-01: Q02/Q04 cuentan con piloto anterior reportado por el
+autor (enero 2025, ZIP sin Git). Falta repetirlo con el nuevo ejecutor y auditar
+equivalencia. FTP no validado por acceso denegado al directorio; HTTPS minimo
+comprobado. Q10 sigue pendiente: consulta remota devolvio 404. Q01 incluye curl.

@@ -12,3 +12,8 @@ historicos no recuperados se indican como no documentados.
 | 2026-11-30 | D06 | Git opcional | Fallo Windows reportado | Exigir Git descartado por encargo | ZIP y destinos externos | 82c3fde | Implementada |
 | 2026-11-30 | D07 | Conservar lockfile | Equivalencia no demostrada | Actualizacion inmediata descartada | Restore y piloto pendientes | VALIDACION.md | Vigente |
 | 2026-11-30 | D08 | Separar codigo, datos y config local | Portabilidad | No documentadas | Insumos fuera de Git | .gitignore | Vigente |
+| 2026-12-01 | D09 | FTP explicito; omision conserva HTTPS | Recomendacion CHC y compatibilidad | Fallback descartado | FTP pendiente por acceso denegado | VALIDACION.md | Implementada |
+| 2026-12-01 | D10 | Pausa REC 2+U(0,1), tres intentos y Retry-After | Consumo responsable por IP | Paralelismo descartado | Bloqueo detiene, esperar horas | R/descarga.R | Fixtures aprobados |
+| 2026-12-01 | D11 | Agregar solo curl 8.2.0 | Estados y cabeceras, FTP pasivo a disco | chirps evaluado, no agregado | Nuevas firmas; destino nuevo | PROCEDENCIA_Y_USO.md | Restore limpio pendiente |
+
+D07 conserva versiones espaciales; D11 agrega transporte sin actualizar sf/arrow/stringi.
